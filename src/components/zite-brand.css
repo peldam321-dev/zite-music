@@ -1,0 +1,99 @@
+/* Luxury animated Zite mark + custom typographic wordmark */
+
+.zite-mark {
+  display: block;
+  flex: 0 0 auto;
+  overflow: visible;
+  filter: drop-shadow(0 0 10px rgba(0, 233, 90, .42));
+}
+
+/* Subtle, continuous luxury acoustic motion on the Zite logo across sign-in, sign-up, and the app */
+.zite-mark .zm-bar {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ziteBarPulse 2.8s cubic-bezier(.45, .05, .55, .95) infinite;
+}
+
+.zite-mark .zm-b1 { animation-delay: 0s; }
+.zite-mark .zm-b2 { animation-delay: .18s; }
+.zite-mark .zm-b3 { animation-delay: .36s; }
+.zite-mark .zm-b4 { animation-delay: .54s; }
+.zite-mark .zm-b5 { animation-delay: .72s; }
+.zite-mark .zm-b6 { animation-delay: .9s; }
+
+.zite-mark .zm-gem {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ziteGemBreath 4.2s ease-in-out infinite;
+}
+
+.zite-mark .zm-facet {
+  opacity: .72;
+  animation: ziteFacetGlow 4.2s ease-in-out infinite;
+}
+
+@keyframes ziteBarPulse {
+  0%, 100% { transform: scaleY(1); opacity: .88; }
+  45% { transform: scaleY(1.24); opacity: 1; }
+  70% { transform: scaleY(.82); opacity: .76; }
+}
+
+@keyframes ziteGemBreath {
+  0%, 100% { transform: scale(1); filter: drop-shadow(0 0 6px rgba(0, 237, 88, .35)); }
+  50% { transform: scale(1.035); filter: drop-shadow(0 0 14px rgba(0, 237, 88, .7)); }
+}
+
+@keyframes ziteFacetGlow {
+  0%, 100% { opacity: .62; }
+  50% { opacity: 1; }
+}
+
+/* Bespoke luxury wordmark */
+.zite-word {
+  display: inline-flex;
+  align-items: baseline;
+  font-family: Manrope, Inter, "Segoe UI", sans-serif;
+  font-weight: 800;
+  letter-spacing: -.045em;
+  line-height: 1;
+  color: #f7fbf8;
+  background: linear-gradient(180deg, #ffffff 18%, #d9e6dd 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.zite-word .zw-i {
+  position: relative;
+  display: inline-block;
+  margin: 0 -.01em;
+}
+
+.zite-word .zw-note {
+  position: absolute;
+  top: -.16em;
+  left: 52%;
+  width: .46em;
+  height: .46em;
+  transform: translateX(-44%);
+  filter: drop-shadow(0 0 6px rgba(0, 233, 90, .6));
+  pointer-events: none;
+}
+
+.zite-word .zw-note {
+  animation: ziteNoteFloat 3.6s ease-in-out infinite;
+}
+
+@keyframes ziteNoteFloat {
+  0%, 100% { transform: translateX(-44%) translateY(0); opacity: .95; }
+  50% { transform: translateX(-44%) translateY(-1.5px); opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .zite-mark .zm-bar,
+  .zite-mark .zm-gem,
+  .zite-mark .zm-facet,
+  .zite-word .zw-note {
+    animation: none;
+  }
+}

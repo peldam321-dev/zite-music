@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 64 64" role="img" aria-labelledby="zite-mark-title">
+  <title id="zite-mark-title">Zite</title>
+  <defs>
+    <linearGradient id="zite-tile" x1="8" y1="2" x2="58" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFDDB2"/>
+      <stop offset=".52" stop-color="#F9AB5F"/>
+      <stop offset="1" stop-color="#E4713F"/>
+    </linearGradient>
+    <radialGradient id="zite-gloss" cx="0" cy="0" r="1" gradientTransform="translate(17 9) rotate(46) scale(50)">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity=".42"/>
+      <stop offset=".6" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="url(#zite-tile)"/>
+  <rect width="64" height="64" rx="16" fill="url(#zite-gloss)"/>
+  <rect x=".5" y=".5" width="63" height="63" rx="15.5" fill="none" stroke="#FFFFFF" stroke-opacity=".26"/>
+  <path d="M41.8 23.4c0-6-19.6-6.1-19.6 2.7 0 7.9 19.6 4.9 19.6 12.4 0 8-19.6 8.1-19.6 2.1" fill="none" stroke="#1B110A" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

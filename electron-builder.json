@@ -1,0 +1,43 @@
+{
+  "appId": "com.zitemusic.desktop",
+  "productName": "Zite",
+  "copyright": "Copyright © 2026 Zite Music",
+  "directories": {
+    "output": "release"
+  },
+  "files": [
+    "electron/**/*",
+    "public/zite-icon-512.png",
+    "package.json"
+  ],
+  "extraMetadata": {
+    "main": "electron/main.cjs"
+  },
+  "win": {
+    "target": [
+      { "target": "nsis", "arch": ["x64"] },
+      { "target": "portable", "arch": ["x64"] }
+    ],
+    "icon": "public/zite-icon-512.png"
+  },
+  "nsis": {
+    "oneClick": false,
+    "perMachine": false,
+    "allowToChangeInstallationDirectory": true,
+    "createDesktopShortcut": true,
+    "createStartMenuShortcut": true,
+    "shortcutName": "Zite"
+  },
+  "mac": {
+    "category": "public.app-category.music",
+    "target": [
+      { "target": "dmg", "arch": ["universal"] }
+    ],
+    "icon": "public/zite-icon-512.png"
+  },
+  "linux": {
+    "category": "AudioVideo",
+    "target": ["AppImage"],
+    "icon": "public/zite-icon-512.png"
+  }
+}

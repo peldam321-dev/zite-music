@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" role="img" aria-labelledby="favicon-title">
+  <title id="favicon-title">Zite</title>
+  <defs>
+    <radialGradient id="zite-bg" cx="50%" cy="35%" r="70%">
+      <stop offset="0%" stop-color="#0d2917"/>
+      <stop offset="100%" stop-color="#040805"/>
+    </radialGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="url(#zite-bg)"/>
+  <rect x=".75" y=".75" width="62.5" height="62.5" rx="15.25" fill="none" stroke="#00e95a" stroke-opacity=".45" stroke-width="1.5"/>
+  <g fill="none" stroke="#00ed58" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M8 30v4 M13 24v16 M18 19v26"/>
+    <path d="M46 19v26 M51 24v16 M56 30v4"/>
+    <path d="M32 10 43 32 32 54 21 32Z"/>
+    <path d="M32 10v44 M21 32 32 24 43 32 M21 32 32 40 43 32" opacity=".7"/>
+  </g>
+</svg>

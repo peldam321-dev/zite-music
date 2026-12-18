@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" role="img" aria-labelledby="zite-gem-title">
+  <title id="zite-gem-title">Zite</title>
+  <defs>
+    <linearGradient id="gem-line" x1="8" y1="6" x2="54" y2="58" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#7bffb0"/>
+      <stop offset=".5" stop-color="#00e65a"/>
+      <stop offset="1" stop-color="#00a341"/>
+    </linearGradient>
+    <radialGradient id="gem-glow" cx="32" cy="33" r="26" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#00e65a" stop-opacity=".38"/>
+      <stop offset="1" stop-color="#00e65a" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <circle cx="32" cy="33" r="26" fill="url(#gem-glow)"/>
+  <path d="M32 5 55 18v26L32 57 9 44V18z" fill="none" stroke="url(#gem-line)" stroke-width="2.6" stroke-linejoin="round"/>
+  <path d="M32 16 44 25v16L32 50 20 41V25z" fill="none" stroke="url(#gem-line)" stroke-width="2.2" stroke-linejoin="round"/>
+  <path d="M20 25 32 31l12-6M32 31v19" fill="none" stroke="url(#gem-line)" stroke-width="1.7" stroke-linejoin="round" opacity=".85"/>
+  <path d="M50 8l1.6 4.4L56 14l-4.4 1.6L50 20l-1.6-4.4L44 14l4.4-1.6z" fill="#00e65a"/>
+</svg>

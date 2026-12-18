@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="420" viewBox="0 0 1200 420" role="img" aria-labelledby="zite-logo-title zite-logo-desc">
+  <title id="zite-logo-title">Zite</title>
+  <desc id="zite-logo-desc">Zite wordmark with the warm tile mark.</desc>
+  <defs>
+    <linearGradient id="zite-tile" x1="48" y1="60" x2="360" y2="390" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFDDB2"/>
+      <stop offset=".52" stop-color="#F9AB5F"/>
+      <stop offset="1" stop-color="#E4713F"/>
+    </linearGradient>
+    <linearGradient id="zite-word" x1="438" y1="150" x2="900" y2="150" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FBF3EA"/>
+      <stop offset="1" stop-color="#EFD9C6"/>
+    </linearGradient>
+  </defs>
+  <rect x="48" y="60" width="300" height="300" rx="76" fill="url(#zite-tile)"/>
+  <path d="M245 170c0-28-92-28.5-92 12.6 0 37 92 23 92 58 0 37.5-92 38-92 9.8" fill="none" stroke="#1B110A" stroke-width="25" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="420" y="228" fill="url(#zite-word)" font-family="Aptos, Inter, Segoe UI, Arial, sans-serif" font-size="132" font-weight="700" letter-spacing="-4.5">zite</text>
+  <rect x="430" y="268" width="64" height="6" rx="3" fill="#F9AB5F"/>
+  <text x="430" y="314" fill="#B3A199" font-family="Aptos, Inter, Arial, sans-serif" font-size="21" font-weight="600" letter-spacing="4.2">MUSIC, IN YOUR ELEMENT</text>
+</svg>
