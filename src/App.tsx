@@ -7,6 +7,7 @@ import { AuthProvider } from './context/AuthContext'
 import { useAuth } from './context/useAuth'
 import type { AuthUser } from './auth'
 import { AUTH_ROUTES, getNextPathFromSearch, navigateTo, useRouterLocation } from './routes'
+import { hasStoredAuthSession } from './supabase'
 
 // Lazy-load the main Workspace (and the 500KB+ music catalog) so /login and /signup
 // render instantly for signed-out visitors even under heavy traffic or slow mobile connections.
@@ -26,11 +27,11 @@ function ProtectedWorkspace({ enteringHome }: { enteringHome: boolean }) {
 function AppRoutes() {
   const { user, loading, setUser, finishRecovery, recovering } = useAuth()
   const { pathname, search } = useRouterLocation()
-  const [enteringHome, setEnteringHome] = useState(false)
+  const [enteringHome, setEnteringHome] = useState(() => hasStoredAuthSession())
 
   useEffect(() => {
     if (!enteringHome) return
-    const timer = window.setTimeout(() => setEnteringHome(false), 750)
+    const timer = window.setTimeout(() => setEnteringHome(false), 1150)
     return () => window.clearTimeout(timer)
   }, [enteringHome])
 
