@@ -30,7 +30,7 @@ jobs:
 
       - name: Install dependencies & build web
         run: |
-          npm ci
+          npm install --no-audit --no-fund
           npm run build
           npx cap sync android
 
@@ -70,7 +70,7 @@ jobs:
 
       - name: Install dependencies & sync iOS
         run: |
-          npm ci
+          npm install --no-audit --no-fund
           npm run build
           npx cap sync ios
 
@@ -109,7 +109,7 @@ jobs:
       - name: Install dependencies & build Windows installer
         shell: pwsh
         run: |
-          npm ci
+          npm install --no-audit --no-fund
           npm run desktop:build:win
           $setup = Get-ChildItem release\*Setup*.exe | Select-Object -First 1
           if ($setup) { Copy-Item $setup.FullName Zite-Windows-Setup.exe }
@@ -135,7 +135,7 @@ jobs:
 
       - name: Install dependencies & build macOS DMG
         run: |
-          npm ci
+          npm install --no-audit --no-fund
           npm run desktop:build:mac
           DMG=$(ls release/*.dmg | head -n 1)
           if [ -n "$DMG" ]; then cp "$DMG" Zite-macOS.dmg; fi
