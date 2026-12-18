@@ -50,7 +50,7 @@ function createWindow() {
     icon,
     backgroundColor: '#000000',
     autoHideMenuBar: true,
-    show: false,
+    show: true,
     webPreferences: {
       nodeIntegration: false,
       contextIsolation: true,
