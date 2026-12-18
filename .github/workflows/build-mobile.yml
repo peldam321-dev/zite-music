@@ -110,7 +110,7 @@ jobs:
         shell: pwsh
         run: |
           npm install --no-audit --no-fund
-          npm run desktop:build:win
+          npm run desktop:build:win -- --publish never
           $setup = Get-ChildItem release\*Setup*.exe | Select-Object -First 1
           if ($setup) { Copy-Item $setup.FullName Zite-Windows-Setup.exe }
 
@@ -136,7 +136,7 @@ jobs:
       - name: Install dependencies & build macOS DMG
         run: |
           npm install --no-audit --no-fund
-          npm run desktop:build:mac
+          npm run desktop:build:mac -- --publish never
           DMG=$(ls release/*.dmg | head -n 1)
           if [ -n "$DMG" ]; then cp "$DMG" Zite-macOS.dmg; fi
 

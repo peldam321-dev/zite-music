@@ -8,7 +8,7 @@ const FILE_MAP: Record<Exclude<Platform, 'ios'>, string> = {
   macos: 'Zite-macOS.dmg',
 }
 
-function resolveDownloadUrl(platform: Platform): string {
+async function resolveVerifiedUrl(platform: Platform): Promise<string> {
   const explicit: Record<Platform, string> = {
     android: (process.env.ANDROID_APK_URL || process.env.VITE_ANDROID_APK_URL || '').trim(),
     windows: (process.env.WINDOWS_EXE_URL || process.env.VITE_WINDOWS_EXE_URL || '').trim(),
@@ -24,10 +24,23 @@ function resolveDownloadUrl(platform: Platform): string {
     .replace(/^\/+|\/+$/g, '')
 
   if (!repo || platform === 'ios') return ''
-  return `https://github.com/${repo}/releases/latest/download/${FILE_MAP[platform]}`
+
+  // Verify the release asset actually exists on GitHub Releases so users never hit a 404 page
+  const fileName = FILE_MAP[platform]
+  try {
+    const res = await fetch(`https://api.github.com/repos/${repo}/releases/latest`, {
+      headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'zite-music-api' },
+    })
+    if (!res.ok) return ''
+    const data = (await res.json()) as { assets?: Array<{ name?: string; browser_download_url?: string }> }
+    const asset = data.assets?.find((a) => a.name === fileName)
+    return asset?.browser_download_url || ''
+  } catch {
+    return ''
+  }
 }
 
-export default function handler(req: IncomingMessage, res: ServerResponse) {
+export default async function handler(req: IncomingMessage, res: ServerResponse) {
   const host = req.headers.host || 'zite-music.vercel.app'
   const url = new URL(req.url || '/api/download', `https://${host}`)
   const rawPlatform = (url.searchParams.get('platform') || '').toLowerCase()
@@ -43,20 +56,21 @@ export default function handler(req: IncomingMessage, res: ServerResponse) {
     return
   }
 
-  const target = resolveDownloadUrl(platform)
+  const target = await resolveVerifiedUrl(platform)
 
   if (url.searchParams.get('check') === '1') {
     res.statusCode = 200
     res.setHeader('Content-Type', 'application/json')
-    res.setHeader('Cache-Control', 'public, max-age=60')
+    res.setHeader('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=120')
     res.end(JSON.stringify({ available: Boolean(target), url: target || null }))
     return
   }
 
   if (!target) {
-    res.statusCode = 404
-    res.setHeader('Content-Type', 'application/json')
-    res.end(JSON.stringify({ error: 'RELEASE_NOT_PUBLISHED', platform }))
+    res.statusCode = 302
+    res.setHeader('Location', '/')
+    res.setHeader('Cache-Control', 'no-store')
+    res.end()
     return
   }
 
