@@ -1199,12 +1199,16 @@ function Workspace({ user, onSignOut }: { user: AuthUser; onSignOut: () => void 
                     <div><strong>{profile.displayName}</strong><small>@{profile.handle}</small></div>
                   </div>
                   <button onClick={() => { setPage('Profile'); setQuery(''); setShowProfileMenu(false) }}><UserIcon size={16} /> Your profile</button>
-                  <button onClick={() => { setPage('Trending'); setQuery(''); setShowProfileMenu(false) }}><TrendingUp size={16} /> Top Charts</button>
-                  <button onClick={() => { setPage('New Releases'); setQuery(''); setShowProfileMenu(false) }}><Album size={16} /> New Releases</button>
-                  <button onClick={() => { setPage('Create'); setQuery(''); setShowProfileMenu(false) }}><Upload size={16} /> Create</button>
-                  <button onClick={() => { setPage('Downloads'); setQuery(''); setShowProfileMenu(false) }}><Download size={16} /> Downloads</button>
-                  <button onClick={() => { setPage('Liked songs'); setQuery(''); setShowProfileMenu(false) }}><Heart size={16} /> Liked songs</button>
-                  <button onClick={() => { setShowPremiumModal(true); setShowProfileMenu(false) }}><Crown size={16} /> {isPremium ? 'Zite Premium' : 'Go Premium'}</button>
+                  {isPhone && (
+                    <>
+                      <button onClick={() => { setPage('Trending'); setQuery(''); setShowProfileMenu(false) }}><TrendingUp size={16} /> Top Charts</button>
+                      <button onClick={() => { setPage('New Releases'); setQuery(''); setShowProfileMenu(false) }}><Album size={16} /> New Releases</button>
+                      <button onClick={() => { setPage('Create'); setQuery(''); setShowProfileMenu(false) }}><Upload size={16} /> Create</button>
+                      <button onClick={() => { setPage('Downloads'); setQuery(''); setShowProfileMenu(false) }}><Download size={16} /> Downloads</button>
+                      <button onClick={() => { setPage('Liked songs'); setQuery(''); setShowProfileMenu(false) }}><Heart size={16} /> Liked songs</button>
+                      <button onClick={() => { setShowPremiumModal(true); setShowProfileMenu(false) }}><Crown size={16} /> {isPremium ? 'Zite Premium' : 'Go Premium'}</button>
+                    </>
+                  )}
                   <button onClick={() => { setPage('Settings'); setQuery(''); setShowProfileMenu(false) }}><SettingsIcon size={16} /> Settings</button>
                   <button className="sign-out" onClick={() => { audioRef.current?.pause(); setIsPlaying(false); setShowProfileMenu(false); onSignOut() }}><LogOut size={16} /> Sign out</button>
                 </div>
