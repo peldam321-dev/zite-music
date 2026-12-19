@@ -25,17 +25,19 @@ async function resolveVerifiedUrl(platform: Platform): Promise<string> {
 
   if (!repo || platform === 'ios') return ''
 
-  // Verify the release asset actually exists on GitHub Releases so users never hit a 404 page
-  const fileName = FILE_MAP[platform]
+  // Direct HEAD check on GitHub Releases CDN (never hits the 60/hr unauthenticated GitHub REST API rate limit)
+  const directUrl = `https://github.com/${repo}/releases/latest/download/${FILE_MAP[platform]}`
+  const ctrl = new AbortController()
+  const timer = setTimeout(() => ctrl.abort(), 5000)
   try {
-    const res = await fetch(`https://api.github.com/repos/${repo}/releases/latest`, {
-      headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'zite-music-api' },
-    })
-    if (!res.ok) return ''
-    const data = (await res.json()) as { assets?: Array<{ name?: string; browser_download_url?: string }> }
-    const asset = data.assets?.find((a) => a.name === fileName)
-    return asset?.browser_download_url || ''
+    const res = await fetch(directUrl, { method: 'HEAD', redirect: 'manual', signal: ctrl.signal })
+    clearTimeout(timer)
+    if (res.status === 302 || res.status === 301 || res.status === 200) {
+      return directUrl
+    }
+    return ''
   } catch {
+    clearTimeout(timer)
     return ''
   }
 }
@@ -61,7 +63,7 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
   if (url.searchParams.get('check') === '1') {
     res.statusCode = 200
     res.setHeader('Content-Type', 'application/json')
-    res.setHeader('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=120')
+    res.setHeader('Cache-Control', 'public, s-maxage=120, stale-while-revalidate=300')
     res.end(JSON.stringify({ available: Boolean(target), url: target || null }))
     return
   }
