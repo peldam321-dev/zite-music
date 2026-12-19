@@ -4,7 +4,7 @@ const config: CapacitorConfig = {
   appId: 'com.zitemusic.app',
   appName: 'Zite',
   webDir: 'dist',
-  backgroundColor: '#050705',
+  backgroundColor: '#000000',
   server: {
     // Load the live production Zite web app so Vercel APIs (/api/lyrics, /api/vibe-*,
     // /api/trending-live, /api/new-releases) and Supabase OAuth work seamlessly,
@@ -21,13 +21,13 @@ const config: CapacitorConfig = {
     ],
   },
   android: {
-    backgroundColor: '#050705',
+    backgroundColor: '#000000',
     allowMixedContent: false,
     captureInput: true,
     webContentsDebuggingEnabled: false,
   },
   ios: {
-    backgroundColor: '#050705',
+    backgroundColor: '#000000',
     contentInset: 'automatic',
     allowsLinkPreview: false,
     preferredContentMode: 'mobile',
@@ -44,7 +44,7 @@ const config: CapacitorConfig = {
     },
     StatusBar: {
       style: 'DARK',
-      backgroundColor: '#050705',
+      backgroundColor: '#000000',
       overlaysWebView: false,
     },
   },

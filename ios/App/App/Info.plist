@@ -52,6 +52,8 @@
 	</array>
 	<key>NSUserNotificationsUsageDescription</key>
 	<string>Zite sends a gentle daily music reminder and highlights new releases and podcasts you love.</string>
+	<key>UIUserInterfaceStyle</key>
+	<string>Dark</string>
 	<key>UIStatusBarStyle</key>
 	<string>UIStatusBarStyleLightContent</string>
 	<key>UIViewControllerBasedStatusBarAppearance</key>
