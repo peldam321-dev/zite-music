@@ -145,6 +145,15 @@ function createTray() {
 app.whenReady().then(() => {
   app.setAppUserModelId('com.zitemusic.desktop')
 
+  // Guarantee Zite never auto-starts when the user turns on Windows or macOS
+  if (app.isPackaged) {
+    try {
+      app.setLoginItemSettings({ openAtLogin: false })
+    } catch {
+      // ignore on unsupported platforms
+    }
+  }
+
   // Allow only essential streaming permissions (notifications & media playback)
   session.defaultSession.setPermissionRequestHandler((_webContents, permission, callback) => {
     const allowed = ['notifications', 'media']
