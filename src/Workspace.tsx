@@ -31,7 +31,6 @@ import {
   Repeat2,
   Search,
   Settings as SettingsIcon,
-  Sparkles,
   Shuffle,
   SkipBack,
   SkipForward,
