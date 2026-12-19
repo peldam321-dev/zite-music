@@ -1333,13 +1333,44 @@ function Workspace({ user, onSignOut }: { user: AuthUser; onSignOut: () => void 
 
               <SectionHeading title="Recently Played" action="See all" onAction={() => setPage(recentTracks.length ? 'Recently played' : 'Discover')} />
               <div className="quick-grid">
-                {quickTracks.map((track) => (
-                  <button className="quick-card" key={track.id} onClick={() => playTrack(track)} aria-label={`Play ${track.title}`}>
-                    <img onError={coverFallback} src={track.cover} alt="" />
-                    <span className="quick-copy"><span className="quick-title">{track.title}</span><span className="quick-artist artist-link" role="button" tabIndex={0} onClick={(e) => { e.stopPropagation(); openArtist(track.artist) }} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); openArtist(track.artist) } }}>{track.artist}</span></span>
-                    <span className="quick-play"><Play size={15} fill="currentColor" /></span>
-                  </button>
-                ))}
+                {quickTracks.map((track) => {
+                  const active = current?.id === track.id
+                  return (
+                    <button
+                      className="quick-card"
+                      key={track.id}
+                      onClick={() => {
+                        if (!active || !isPlaying) playTrack(track)
+                        setShowNowPlaying(true)
+                      }}
+                      aria-label={`Open ${track.title}`}
+                    >
+                      <img onError={coverFallback} src={track.cover} alt="" />
+                      <span className="quick-copy"><span className="quick-title">{track.title}</span><span className="quick-artist artist-link" role="button" tabIndex={0} onClick={(e) => { e.stopPropagation(); openArtist(track.artist) }} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); openArtist(track.artist) } }}>{track.artist}</span></span>
+                      <span
+                        className="quick-play"
+                        role="button"
+                        tabIndex={0}
+                        aria-label={active && isPlaying ? `Pause ${track.title}` : `Play ${track.title}`}
+                        onClick={(e) => {
+                          e.stopPropagation()
+                          if (active) setIsPlaying(!isPlaying)
+                          else playTrack(track)
+                        }}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault()
+                            e.stopPropagation()
+                            if (active) setIsPlaying(!isPlaying)
+                            else playTrack(track)
+                          }
+                        }}
+                      >
+                        {active && isPlaying ? <Pause size={15} fill="currentColor" /> : <Play size={15} fill="currentColor" />}
+                      </span>
+                    </button>
+                  )
+                })}
               </div>
               {homeTracks.length === 0 && <p className="home-empty">Nothing here yet — like a song from this collection and it will appear here.</p>}
 
@@ -1407,11 +1438,32 @@ function Workspace({ user, onSignOut }: { user: AuthUser; onSignOut: () => void 
                         type="button"
                         key={track.id}
                         className={`luxury-card ${active ? 'is-current' : ''}`}
-                        onClick={() => playTrack(track)}
+                        onClick={() => {
+                          if (!active || !isPlaying) playTrack(track)
+                          setShowNowPlaying(true)
+                        }}
                       >
                         <span className="luxury-card-art">
                           <img onError={coverFallback} src={track.cover} alt="" loading="lazy" decoding="async" />
-                          <span className="luxury-card-play" aria-hidden="true">
+                          <span
+                            className="luxury-card-play"
+                            role="button"
+                            tabIndex={0}
+                            aria-label={active && isPlaying ? `Pause ${track.title}` : `Play ${track.title}`}
+                            onClick={(e) => {
+                              e.stopPropagation()
+                              if (active) setIsPlaying(!isPlaying)
+                              else playTrack(track)
+                            }}
+                            onKeyDown={(e) => {
+                              if (e.key === 'Enter' || e.key === ' ') {
+                                e.preventDefault()
+                                e.stopPropagation()
+                                if (active) setIsPlaying(!isPlaying)
+                                else playTrack(track)
+                              }
+                            }}
+                          >
                             {active && isPlaying ? <Pause size={16} fill="currentColor" /> : <Play size={16} fill="currentColor" />}
                           </span>
                         </span>
@@ -1437,11 +1489,32 @@ function Workspace({ user, onSignOut }: { user: AuthUser; onSignOut: () => void 
                           type="button"
                           key={track.id}
                           className={`luxury-card ${active ? 'is-current' : ''}`}
-                          onClick={() => playTrack(track)}
+                          onClick={() => {
+                            if (!active || !isPlaying) playTrack(track)
+                            setShowNowPlaying(true)
+                          }}
                         >
                           <span className="luxury-card-art">
                             <img onError={coverFallback} src={track.cover} alt="" loading="lazy" decoding="async" />
-                            <span className="luxury-card-play" aria-hidden="true">
+                            <span
+                              className="luxury-card-play"
+                              role="button"
+                              tabIndex={0}
+                              aria-label={active && isPlaying ? `Pause ${track.title}` : `Play ${track.title}`}
+                              onClick={(e) => {
+                                e.stopPropagation()
+                                if (active) setIsPlaying(!isPlaying)
+                                else playTrack(track)
+                              }}
+                              onKeyDown={(e) => {
+                                if (e.key === 'Enter' || e.key === ' ') {
+                                  e.preventDefault()
+                                  e.stopPropagation()
+                                  if (active) setIsPlaying(!isPlaying)
+                                  else playTrack(track)
+                                }
+                              }}
+                            >
                               {active && isPlaying ? <Pause size={16} fill="currentColor" /> : <Play size={16} fill="currentColor" />}
                             </span>
                           </span>
@@ -1651,7 +1724,7 @@ function Workspace({ user, onSignOut }: { user: AuthUser; onSignOut: () => void 
             <section className="trending-view charts-pro">
               <header className="trending-head">
                 <p className="eyebrow"><span className="live-dot" /> TRENDING IN NIGERIA</p>
-                <h1>What Naija<br /><span>is playing.</span></h1>
+                <h1>What Naija<br /><span>is playing</span></h1>
                 <p className="trending-intro">Nigeria’s biggest Afrobeats, Gospel, and trending records — updated live.</p>
                 <div className="trending-actions">
                   <button type="button" className="promo-primary" onClick={() => playCollection(songChart.slice(0, 10))}><Play size={15} fill="currentColor" /> Play the top 10</button>
@@ -1762,11 +1835,32 @@ function Workspace({ user, onSignOut }: { user: AuthUser; onSignOut: () => void 
                           type="button"
                           key={track.id}
                           className={`luxury-card ${active ? 'is-current' : ''}`}
-                          onClick={() => playTrack(track)}
+                          onClick={() => {
+                            if (!active || !isPlaying) playTrack(track)
+                            setShowNowPlaying(true)
+                          }}
                         >
                           <span className="luxury-card-art">
                             <img onError={coverFallback} src={track.cover} alt="" loading="lazy" decoding="async" />
-                            <span className="luxury-card-play" aria-hidden="true">
+                            <span
+                              className="luxury-card-play"
+                              role="button"
+                              tabIndex={0}
+                              aria-label={active && isPlaying ? `Pause ${track.title}` : `Play ${track.title}`}
+                              onClick={(e) => {
+                                e.stopPropagation()
+                                if (active) setIsPlaying(!isPlaying)
+                                else playTrack(track)
+                              }}
+                              onKeyDown={(e) => {
+                                if (e.key === 'Enter' || e.key === ' ') {
+                                  e.preventDefault()
+                                  e.stopPropagation()
+                                  if (active) setIsPlaying(!isPlaying)
+                                  else playTrack(track)
+                                }
+                              }}
+                            >
                               {active && isPlaying ? <Pause size={16} fill="currentColor" /> : <Play size={16} fill="currentColor" />}
                             </span>
                           </span>
@@ -1818,7 +1912,7 @@ function Workspace({ user, onSignOut }: { user: AuthUser; onSignOut: () => void 
                 <>
                   <header className="browse-head">
                     <p className="eyebrow">DISCOVER</p>
-                    <h1>Explore Zite<span>.</span></h1>
+                    <h1>Explore Zite</h1>
                     <p className="welcome-subtitle">Curated collections, genres, and global sounds — tailored for every moment.</p>
                   </header>
 
