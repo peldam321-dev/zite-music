@@ -1,8 +1,13 @@
 package com.zitemusic.app;
 
 import android.graphics.Color;
+import android.os.Build;
 import android.os.Bundle;
+import android.view.View;
 import android.view.Window;
+import android.webkit.CookieManager;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
 import androidx.appcompat.app.AppCompatDelegate;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
@@ -22,6 +27,19 @@ public class MainActivity extends BridgeActivity {
         }
         if (getActionBar() != null) {
             getActionBar().hide();
+        }
+
+        // Disable Android WebView's "Use your saved password for accounts.google.com in Zite?" popup
+        // and persist Google/Supabase session cookies cleanly
+        if (getBridge() != null && getBridge().getWebView() != null) {
+            WebView webView = getBridge().getWebView();
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                webView.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS);
+            }
+            WebSettings ws = webView.getSettings();
+            ws.setSaveFormData(false);
+            CookieManager.getInstance().setAcceptCookie(true);
+            CookieManager.getInstance().setAcceptThirdPartyCookies(webView, true);
         }
 
         // Keep WebView cleanly below the black status bar so nothing is clipped or obstructed

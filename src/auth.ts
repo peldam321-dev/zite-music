@@ -130,7 +130,6 @@ export async function continueWithGoogle(): Promise<void> {
     provider: 'google',
     options: {
       redirectTo: typeof window === 'undefined' ? undefined : window.location.origin,
-      queryParams: { prompt: 'select_account' },
     },
   })
 
