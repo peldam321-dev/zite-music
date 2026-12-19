@@ -2,7 +2,7 @@
 	"appId": "com.zitemusic.app",
 	"appName": "Zite",
 	"webDir": "dist",
-	"backgroundColor": "#050705",
+	"backgroundColor": "#000000",
 	"server": {
 		"url": "https://zite-music.vercel.app",
 		"cleartext": false,
@@ -16,13 +16,13 @@
 		]
 	},
 	"android": {
-		"backgroundColor": "#050705",
+		"backgroundColor": "#000000",
 		"allowMixedContent": false,
 		"captureInput": true,
 		"webContentsDebuggingEnabled": false
 	},
 	"ios": {
-		"backgroundColor": "#050705",
+		"backgroundColor": "#000000",
 		"contentInset": "automatic",
 		"allowsLinkPreview": false,
 		"preferredContentMode": "mobile"
@@ -39,7 +39,7 @@
 		},
 		"StatusBar": {
 			"style": "DARK",
-			"backgroundColor": "#050705",
+			"backgroundColor": "#000000",
 			"overlaysWebView": false
 		}
 	}

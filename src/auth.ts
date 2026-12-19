@@ -64,7 +64,7 @@ const friendlyAuthError = (message: string) => {
     return 'Use at least 8 characters for your password.'
   }
   if (normalized.includes('email not confirmed')) {
-    return 'Verify your email first. Open the link we emailed you, or ask for a new one.'
+    return 'Verify your email first. Enter the 6-digit code we emailed you, or ask for a new code.'
   }
   if (normalized.includes('already registered') || normalized.includes('user already')) {
     return 'That email already has an account. Sign in instead.'
@@ -235,7 +235,32 @@ export async function signInWithPassword({
   return toAuthUser(data.user)
 }
 
-/** Send a fresh confirmation link for an account that is not verified yet. */
+/** Swap the emailed 6-digit sign-up code for a real session. */
+export async function verifySignUpCode({
+  email,
+  token,
+  remember = true,
+}: {
+  email: string
+  token: string
+  remember?: boolean
+}): Promise<AuthUser> {
+  const cleanEmail = email.trim().toLowerCase()
+  const cleanToken = token.replace(/\D/g, '')
+  if (!isValidEmail(cleanEmail)) throw new Error('Please enter a valid email address.')
+  if (cleanToken.length !== 6) throw new Error('Enter the 6-digit code from your email.')
+
+  const client = requireSupabase()
+  const { data, error } = await client.auth.verifyOtp({ email: cleanEmail, token: cleanToken, type: 'signup' })
+
+  if (error) throw new Error(friendlyAuthError(error.message))
+  if (!data.user) throw new Error('We could not verify your email. Please ask for a new code.')
+
+  rememberDevice(remember)
+  return toAuthUser(data.user)
+}
+
+/** Send a fresh sign-up code for an account that is not verified yet. */
 export async function resendVerificationEmail(email: string): Promise<void> {
   const cleanEmail = email.trim().toLowerCase()
   if (!isValidEmail(cleanEmail)) throw new Error('Enter a valid email address.')

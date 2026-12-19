@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Capacitor } from '@capacitor/core'
-import { Download, Share, X } from 'lucide-react'
+import { Share, X } from 'lucide-react'
 import { ZiteMark } from './ZiteBrand'
 
 type PlatformId = 'android' | 'ios' | 'windows' | 'macos'
@@ -175,7 +175,7 @@ export default function AppDownloadBar() {
   return (
     <>
       <div className="sz-apps" aria-label="Get Zite on your device">
-        <span className="sz-apps-label">Get the Zite App</span>
+        <span className="sz-apps-label">Available on</span>
         <div className="sz-apps-row">
           {PLATFORMS.map((p) => {
             const isCurrent = detected === p.id
@@ -185,42 +185,34 @@ export default function AppDownloadBar() {
                 type="button"
                 className={`sz-app-pill ${isCurrent ? 'is-current' : ''}`}
                 onClick={() => void handleDownload(p.id)}
+                title={`Download Zite for ${p.deviceName}`}
               >
                 <span className="sz-app-icon">{renderIcon(p.id)}</span>
-                <span className="sz-app-text">
-                  <strong>{p.label}</strong>
-                  <small>{p.sub}</small>
-                </span>
+                <span className="sz-app-name">{p.label}</span>
               </button>
             )
           })}
         </div>
       </div>
 
-      {/* Subtle, non-AI floating app install bar for detected device */}
+      {/* Clean Apple/Spotify-style Smart App Bar for detected device */}
       {showBanner && detected && detectedInfo && !downloading && (
-        <div className="sz-dl-toast" role="region" aria-label={`Get Zite for ${detectedInfo.deviceName}`}>
-          <div className="sz-dl-toast-left">
-            <span className="sz-dl-toast-logo" aria-hidden="true">
-              <ZiteMark className="sz-dl-toast-mark" />
-            </span>
-            <div className="sz-dl-toast-copy">
-              <strong>Zite for {detectedInfo.deviceName}</strong>
-              <small>Stream faster with the native app</small>
-            </div>
+        <div className="sz-smart-bar" role="region" aria-label={`Get Zite for ${detectedInfo.deviceName}`}>
+          <button type="button" className="sz-smart-close" onClick={dismissBanner} aria-label="Dismiss">
+            <X size={15} />
+          </button>
+          <ZiteMark className="sz-smart-mark" />
+          <div className="sz-smart-copy">
+            <strong>Zite</strong>
+            <span>Get the {detectedInfo.deviceName} app</span>
           </div>
-          <div className="sz-dl-toast-actions">
-            <button type="button" className="sz-dl-toast-btn" onClick={() => void handleDownload(detected)}>
-              <Download size={14} /> Download
-            </button>
-            <button type="button" className="sz-dl-toast-close" onClick={dismissBanner} aria-label="Dismiss">
-              <X size={15} />
-            </button>
-          </div>
+          <button type="button" className="sz-smart-cta" onClick={() => void handleDownload(detected)}>
+            Get
+          </button>
         </div>
       )}
 
-      {/* Clean Spotify-style download status box ("If your download didn't start, click here") */}
+      {/* Minimalist Download Confirmation Card ("If it doesn't begin automatically, click here") */}
       {downloading && activeInfo && (
         <div
           className="sz-dl-modal-scrim"
@@ -232,60 +224,56 @@ export default function AppDownloadBar() {
           <div className="sz-dl-modal" onClick={(e) => e.stopPropagation()}>
             <button
               type="button"
-              className="sz-dl-toast-close sz-dl-modal-x"
+              className="sz-smart-close sz-dl-modal-x"
               onClick={() => setDownloading(null)}
               aria-label="Close"
             >
               <X size={16} />
             </button>
 
-            <div className="sz-dl-modal-head">
-              <span className="sz-dl-toast-logo" aria-hidden="true">
-                <ZiteMark className="sz-dl-toast-mark" />
-              </span>
-              <div>
-                <h3 id="sz-dl-status-title">
-                  {downloading.directUrl
-                    ? `Downloading Zite for ${activeInfo.label}`
-                    : `Install Zite on ${activeInfo.deviceName}`}
-                </h3>
-                <p>
-                  {downloading.directUrl ? (
-                    <>
-                      Your installer (<code>{activeInfo.fileName}</code>) is downloading. If it doesn’t start automatically,{' '}
-                      <a
-                        className="sz-dl-retry"
-                        href={downloading.directUrl}
-                        download
-                        rel="noopener noreferrer"
-                      >
-                        click here
-                      </a>
-                      .
-                    </>
-                  ) : downloading.platform === 'ios' ? (
-                    <>
-                      On iPhone &amp; iPad, tap <Share size={13} className="sz-inline-ico" /> <strong>Share</strong> in Safari and choose <strong>Add to Home Screen</strong>.
-                    </>
-                  ) : (
-                    <>
-                      Use your browser’s <strong>Install app</strong> button in the address bar, or{' '}
-                      <button
-                        type="button"
-                        className="sz-dl-retry-btn"
-                        onClick={() => {
-                          if (deferredPrompt) void triggerInstallPrompt()
-                          else window.open(`/api/download?platform=${downloading.platform}`, '_blank', 'noopener,noreferrer')
-                        }}
-                      >
-                        click here to retry download
-                      </button>
-                      .
-                    </>
-                  )}
-                </p>
-              </div>
-            </div>
+            <ZiteMark className="sz-dl-modal-mark" />
+
+            <h3 id="sz-dl-status-title">
+              {downloading.directUrl
+                ? `Downloading Zite for ${activeInfo.label}`
+                : `Get Zite for ${activeInfo.deviceName}`}
+            </h3>
+
+            <p>
+              {downloading.directUrl ? (
+                <>
+                  Your download has started. If it doesn’t begin automatically,{' '}
+                  <a
+                    className="sz-dl-retry"
+                    href={downloading.directUrl}
+                    download
+                    rel="noopener noreferrer"
+                  >
+                    click here
+                  </a>
+                  .
+                </>
+              ) : downloading.platform === 'ios' ? (
+                <>
+                  Tap <Share size={13} className="sz-inline-ico" /> <strong>Share</strong> in Safari, then choose <strong>Add to Home Screen</strong>.
+                </>
+              ) : (
+                <>
+                  Your build is finishing up. If your download hasn’t started,{' '}
+                  <button
+                    type="button"
+                    className="sz-dl-retry-btn"
+                    onClick={() => {
+                      if (deferredPrompt) void triggerInstallPrompt()
+                      else void handleDownload(downloading.platform)
+                    }}
+                  >
+                    click here
+                  </button>
+                  .
+                </>
+              )}
+            </p>
           </div>
         </div>
       )}

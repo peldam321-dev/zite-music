@@ -1,5 +1,5 @@
 // Zite PWA Service Worker — zero-white-screen shell + zero-lag HD artwork cache
-const SHELL_CACHE = 'zite-shell-v4'
+const SHELL_CACHE = 'zite-shell-v5'
 const ART_CACHE = 'zite-art-v1'
 const MAX_ART_ITEMS = 240
 

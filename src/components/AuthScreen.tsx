@@ -25,6 +25,7 @@ import {
   signUpWithPassword,
   updatePassword,
   verifyEmailCode,
+  verifySignUpCode,
   type AuthUser,
 } from '../auth'
 import { initialAuthReturn, isSupabaseConfigured } from '../supabase'
@@ -265,7 +266,7 @@ export default function AuthScreen({
       }
       setStep('verify')
       setCooldown(RESEND_SECONDS)
-      setNotice(`We sent a verification link to ${cleanEmail}. Open it to activate your account.`)
+      setNotice(`We sent a 6-digit code to ${cleanEmail}. Enter it to activate your account.`)
     } catch (error) {
       setFormError(error instanceof Error ? error.message : 'We could not create your account. Please try again.')
     } finally {
@@ -309,9 +310,29 @@ export default function AuthScreen({
       setStep('verify')
       setCooldown(RESEND_SECONDS)
       setLinkError('')
-      setNotice(`A new verification link is on its way to ${cleanEmail}.`)
+      setNotice(`A new verification code is on its way to ${cleanEmail}.`)
     } catch (error) {
       setFormError(error instanceof Error ? error.message : 'We could not send the email. Please try again.')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const submitSignupCode = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    const digits = code.replace(/\D/g, '')
+    if (digits.length !== 6) {
+      setErrors({ code: 'Enter the 6 digits from your email.' })
+      return
+    }
+    setErrors({})
+    setFormError('')
+    setBusy(true)
+    try {
+      const user = await verifySignUpCode({ email: cleanEmail, token: digits, remember })
+      onAuthenticated(user)
+    } catch (error) {
+      setFormError(error instanceof Error ? error.message : 'We could not verify your email. Please try again.')
     } finally {
       setBusy(false)
     }
@@ -391,7 +412,11 @@ export default function AuthScreen({
       else if (step === 'code') await sendEmailCode({ email: cleanEmail })
       else await resendVerificationEmail(cleanEmail)
       setCooldown(RESEND_SECONDS)
-      setNotice(`A new email is on its way to ${cleanEmail}.`)
+      setNotice(
+        step === 'reset-sent'
+          ? `A new reset link is on its way to ${cleanEmail}.`
+          : `A new verification code is on its way to ${cleanEmail}.`,
+      )
     } catch (error) {
       setFormError(error instanceof Error ? error.message : 'We could not send the email. Please try again.')
       setCooldown(0)
@@ -423,8 +448,8 @@ export default function AuthScreen({
     switch (step) {
       case 'signup': return 'Create Account'
       case 'signin': return 'Sign In'
-      case 'verify':
-      case 'resend': return 'Send new link'
+      case 'verify': return 'Verify email'
+      case 'resend': return 'Send new code'
       case 'forgot': return 'Send reset link'
       case 'reset': return 'Save new password'
       case 'reset-sent': return 'Resend reset link'
@@ -435,7 +460,8 @@ export default function AuthScreen({
   const submitForm = (event: FormEvent<HTMLFormElement>) => {
     if (step === 'signup') void submitSignUp(event)
     else if (step === 'signin') void submitSignIn(event)
-    else if (step === 'resend' || step === 'verify') void submitVerify(event)
+    else if (step === 'resend') void submitVerify(event)
+    else if (step === 'verify') void submitSignupCode(event)
     else if (step === 'forgot' || step === 'reset-sent') void submitForgot(event)
     else if (step === 'reset') void submitReset(event)
     else void submitCode(event)
@@ -444,7 +470,7 @@ export default function AuthScreen({
   const isSubmitDisabled =
     busy ||
     !isSupabaseConfigured ||
-    (step === 'code' && code.length !== 6)
+    ((step === 'code' || step === 'verify') && code.length !== 6)
 
   const emailField = (
     <Field
@@ -539,7 +565,7 @@ export default function AuthScreen({
                     <AlertCircle size={16} />
                     <span>
                       {linkError}{' '}
-                      <button type="button" className="sz-inline" onClick={() => goTo('resend')}>Send a new link</button>
+                      <button type="button" className="sz-inline" onClick={() => goTo('resend')}>Send a new code</button>
                     </span>
                   </div>
                 )}
@@ -700,22 +726,45 @@ export default function AuthScreen({
                   <span className="sz-icon-badge"><MailCheck size={26} /></span>
                   <h2 className="sz-title">Check your <span>email</span></h2>
                   <p className="sz-sub">
-                    {notice || 'Open the verification link to activate your Zite account.'}
+                    {notice || `We sent a 6-digit code to ${cleanEmail}. Enter it to activate your Zite account.`}
                   </p>
                 </div>
                 <div className="sz-email-chip">{cleanEmail}</div>
                 {formError && <div className="sz-alert" role="alert"><AlertCircle size={16} /><span>{formError}</span></div>}
+                <form onSubmit={submitForm} noValidate>
+                  <div className={`sz-field${errors.code ? ' has-error' : ''}`}>
+                    <label htmlFor="sz-signup-code"><Lock size={16} /><span>Your code</span></label>
+                    <div className="sz-input-wrap">
+                      <span className="sz-input-icon" aria-hidden="true"><Lock size={16} /></span>
+                      <input
+                        id="sz-signup-code"
+                        className="sz-code"
+                        value={code}
+                        onChange={(event) => { setCode(event.target.value.replace(/\D/g, '').slice(0, 6)); clearError('code') }}
+                        inputMode="numeric"
+                        autoComplete="one-time-code"
+                        autoFocus
+                        placeholder="000000"
+                        aria-invalid={Boolean(errors.code)}
+                      />
+                    </div>
+                    {errors.code && <small className="sz-error" role="alert">{errors.code}</small>}
+                  </div>
+                  <button type="submit" className="sz-submit" disabled={isSubmitDisabled}>
+                    <span>{submitLabel}</span>
+                    <span className="sz-submit-arrow"><ArrowRight size={18} /></span>
+                  </button>
+                </form>
                 <p className="sz-help">
-                  The link expires in one hour. Check your spam folder if you do not see it.
+                  The code expires in one hour. Check your spam folder if you do not see it.
                 </p>
                 <button
                   type="button"
-                  className="sz-submit"
+                  className="sz-back"
                   onClick={() => void resend()}
                   disabled={busy || cooldown > 0 || !isSupabaseConfigured}
                 >
-                  <span>{busy ? 'Sending…' : cooldown > 0 ? `Resend in ${cooldown}s` : 'Resend verification email'}</span>
-                  <span className="sz-submit-arrow"><ArrowRight size={18} /></span>
+                  {busy ? 'Sending…' : cooldown > 0 ? `Send a new code in ${cooldown}s` : 'Send a new code'}
                 </button>
                 <button type="button" className="sz-back" onClick={() => startSignIn()}>
                   <ArrowLeft size={15} /> Back to sign in
@@ -726,8 +775,8 @@ export default function AuthScreen({
             {step === 'resend' && (
               <>
                 <div className="sz-head">
-                  <h2 className="sz-title">Resend <span>link</span></h2>
-                  <p className="sz-sub">Enter your email and we will send a new verification link.</p>
+                  <h2 className="sz-title">Resend <span>code</span></h2>
+                  <p className="sz-sub">Enter your email and we will send a new verification code.</p>
                 </div>
                 {formError && <div className="sz-alert" role="alert"><AlertCircle size={16} /><span>{formError}</span></div>}
                 {notice && <div className="sz-alert ok" role="status"><MailCheck size={16} /><span>{notice}</span></div>}
