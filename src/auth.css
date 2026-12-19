@@ -871,18 +871,19 @@
 }
 
 
-/* ---------- Get Zite App Footer Bar (Android, iOS, Windows, macOS) ---------- */
+/* ---------- Minimal Luxury App Links & Legal Footer ---------- */
 .sz-footer-wrap {
   position: relative;
   z-index: 2;
   width: 100%;
   max-width: 650px;
-  margin: 0;
-  padding: 2px 0 0;
+  margin: 6px 0 0;
+  padding: 14px 4px 0;
+  border-top: 1px solid rgba(255, 255, 255, .07);
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
 }
 
 .sz-apps {
@@ -894,18 +895,19 @@
 }
 
 .sz-apps-label {
-  font-size: 10.5px;
-  font-weight: 700;
-  letter-spacing: .16em;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .08em;
   text-transform: uppercase;
-  color: rgba(182, 202, 188, .58);
+  color: rgba(182, 198, 186, .48);
 }
 
 .sz-apps-row {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  display: flex;
   align-items: center;
-  gap: 8px;
+  justify-content: center;
+  gap: 6px;
+  flex-wrap: wrap;
   width: 100%;
 }
 
@@ -913,57 +915,45 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  width: 100%;
-  height: 42px;
-  padding: 0 10px;
-  border-radius: 11px;
-  border: 1px solid rgba(255, 255, 255, .1);
-  background: rgba(10, 15, 11, .76);
-  backdrop-filter: blur(10px);
-  color: #eaf3ec;
-  text-align: left;
+  gap: 6px;
+  height: 32px;
+  padding: 0 11px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: rgba(218, 228, 221, .76);
+  font-size: 12.5px;
+  font-weight: 600;
   cursor: pointer;
-  transition: border-color .16s ease, background .16s ease, transform .14s ease;
+  transition: color .15s ease, background .15s ease, border-color .15s ease;
 }
 
 .sz-app-pill:hover {
-  border-color: rgba(0, 230, 90, .42);
-  background: rgba(15, 25, 18, .9);
-  transform: translateY(-1px);
+  color: #ffffff;
+  background: rgba(255, 255, 255, .06);
 }
 
 .sz-app-pill.is-current {
-  border-color: rgba(0, 230, 90, .48);
-  background: rgba(0, 230, 90, .09);
-  box-shadow: 0 0 18px rgba(0, 230, 90, .12);
+  color: #ffffff;
+  background: rgba(255, 255, 255, .07);
+  border-color: rgba(255, 255, 255, .14);
 }
 
 .sz-app-icon {
-  display: grid;
-  place-items: center;
-  width: 24px;
-  height: 24px;
-  border-radius: 7px;
-  background: rgba(255, 255, 255, .06);
-  color: #00e65a;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(218, 228, 221, .78);
   flex-shrink: 0;
 }
 
-.sz-app-text {
-  display: grid;
-  line-height: 1.15;
+.sz-app-pill.is-current .sz-app-icon,
+.sz-app-pill:hover .sz-app-icon {
+  color: #00e65a;
 }
 
-.sz-app-text strong {
-  font-size: 12.5px;
-  font-weight: 750;
-  color: #f4f7f4;
-}
-
-.sz-app-text small {
-  font-size: 10.5px;
-  color: rgba(176, 196, 182, .72);
+.sz-app-name {
+  line-height: 1;
 }
 
 .sz-app-modal-head {
@@ -1029,129 +1019,103 @@
 
 @media (max-width: 640px) {
   .sz-footer-wrap {
-    padding: 4px 0 calc(16px + env(safe-area-inset-bottom, 0px));
+    margin-top: 12px;
+    padding: 16px 0 calc(20px + env(safe-area-inset-bottom, 0px));
   }
   .sz-apps-row {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    width: 100%;
-    max-width: 360px;
-    gap: 8px;
+    gap: 4px;
   }
   .sz-app-pill {
-    width: 100%;
-    height: 44px;
-    padding: 0 12px;
+    height: 30px;
+    padding: 0 9px;
+    font-size: 12px;
   }
 }
 
-/* ---------- Subtle Floating Device Download Bar & Clean Status Modal ---------- */
-.sz-dl-toast {
+/* ---------- Minimalist Apple/Spotify Smart App Bar & Download Card ---------- */
+.sz-smart-bar {
   position: fixed;
   left: 50%;
-  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  bottom: calc(14px + env(safe-area-inset-bottom, 0px));
   transform: translateX(-50%);
   z-index: 120;
-  width: min(calc(100vw - 24px), 440px);
-  padding: 10px 12px;
-  border-radius: 16px;
-  background: rgba(14, 19, 15, 0.94);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.68);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.sz-dl-toast-left {
+  width: min(calc(100vw - 24px), 380px);
+  height: 54px;
+  padding: 0 12px 0 8px;
+  border-radius: 999px;
+  background: rgba(16, 20, 17, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
   display: flex;
   align-items: center;
   gap: 10px;
-  min-width: 0;
 }
 
-.sz-dl-toast-logo {
-  width: 38px;
-  height: 38px;
-  border-radius: 10px;
-  background: #050705;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+.sz-smart-close {
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  border: 0;
+  background: transparent;
+  color: rgba(206, 218, 210, 0.62);
   display: grid;
   place-items: center;
+  cursor: pointer;
   flex-shrink: 0;
 }
 
-.sz-dl-toast-mark {
-  width: 24px;
-  height: auto;
+.sz-smart-close:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.08);
 }
 
-.sz-dl-toast-copy {
+.sz-smart-mark {
+  width: 26px;
+  height: auto;
+  flex-shrink: 0;
+}
+
+.sz-smart-copy {
+  flex: 1;
+  min-width: 0;
   display: flex;
   flex-direction: column;
-  min-width: 0;
+  line-height: 1.2;
 }
 
-.sz-dl-toast-copy strong {
+.sz-smart-copy strong {
   color: #ffffff;
-  font-size: 13.5px;
+  font-size: 13px;
   font-weight: 750;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
-.sz-dl-toast-copy small {
-  color: rgba(202, 214, 206, 0.72);
+.sz-smart-copy span {
+  color: rgba(204, 216, 208, 0.72);
   font-size: 11.5px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-.sz-dl-toast-actions {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex-shrink: 0;
-}
-
-.sz-dl-toast-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 34px;
-  padding: 0 14px;
+.sz-smart-cta {
+  height: 32px;
+  padding: 0 16px;
   border: 0;
   border-radius: 999px;
-  background: #00e65a;
-  color: #03150a;
+  background: #ffffff;
+  color: #050705;
   font-size: 12.5px;
   font-weight: 800;
   cursor: pointer;
+  flex-shrink: 0;
+  transition: transform 0.14s ease, opacity 0.14s ease;
 }
 
-.sz-dl-toast-btn:hover {
-  filter: brightness(1.06);
-}
-
-.sz-dl-toast-close {
-  width: 30px;
-  height: 30px;
-  border-radius: 999px;
-  border: 0;
-  background: rgba(255, 255, 255, 0.06);
-  color: rgba(214, 226, 218, 0.78);
-  display: grid;
-  place-items: center;
-  cursor: pointer;
-}
-
-.sz-dl-toast-close:hover {
-  background: rgba(255, 255, 255, 0.12);
-  color: #ffffff;
+.sz-smart-cta:hover {
+  opacity: 0.92;
+  transform: translateY(-0.5px);
 }
 
 .sz-dl-modal-scrim {
@@ -1162,20 +1126,25 @@
   align-items: center;
   justify-content: center;
   padding: 20px;
-  background: rgba(3, 5, 4, 0.76);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  background: rgba(3, 5, 4, 0.78);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
 }
 
 .sz-dl-modal {
   position: relative;
   width: 100%;
-  max-width: 440px;
-  padding: 22px 22px 20px;
-  border-radius: 18px;
-  background: #0b0f0c;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  box-shadow: 0 28px 72px rgba(0, 0, 0, 0.75);
+  max-width: 390px;
+  padding: 28px 26px 26px;
+  border-radius: 20px;
+  background: #0b0e0c;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow: 0 28px 72px rgba(0, 0, 0, 0.78);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 10px;
 }
 
 .sz-dl-modal-x {
@@ -1184,37 +1153,31 @@
   right: 12px;
 }
 
-.sz-dl-modal-head {
-  display: flex;
-  align-items: flex-start;
-  gap: 14px;
-  padding-right: 26px;
+.sz-dl-modal-mark {
+  width: 42px;
+  height: auto;
+  margin-bottom: 2px;
 }
 
-.sz-dl-modal-head h3 {
-  margin: 0 0 6px;
-  color: #ffffff;
-  font-size: 16.5px;
-  font-weight: 760;
-  letter-spacing: -0.02em;
-}
-
-.sz-dl-modal-head p {
+.sz-dl-modal h3 {
   margin: 0;
-  color: rgba(206, 218, 210, 0.78);
+  color: #ffffff;
+  font-size: 18px;
+  font-weight: 760;
+  letter-spacing: -0.025em;
+}
+
+.sz-dl-modal p {
+  margin: 0;
+  color: rgba(206, 218, 210, 0.76);
   font-size: 13.5px;
   line-height: 1.5;
-}
-
-.sz-dl-modal-head code {
-  font-family: inherit;
-  color: #ffffff;
-  font-weight: 600;
+  max-width: 320px;
 }
 
 .sz-dl-retry,
 .sz-dl-retry-btn {
-  color: #00e65a;
+  color: #ffffff;
   font-weight: 700;
   text-decoration: underline;
   text-underline-offset: 3px;
@@ -1223,4 +1186,63 @@
   padding: 0;
   font-size: inherit;
   cursor: pointer;
+}
+
+.sz-dl-retry:hover,
+.sz-dl-retry-btn:hover {
+  color: #00e65a;
+}
+
+/* ==========================================================================
+   DESKTOP OS LOCK ON AUTH SCREEN (Never switch to mobile phone UI on PC/Mac)
+   ========================================================================== */
+@media (max-width: 980px) {
+  html.is-desktop-os .sz-top {
+    padding: 24px 32px 0;
+  }
+  html.is-desktop-os .sz-top-hint {
+    display: inline;
+  }
+  html.is-desktop-os .sz-sub-desktop {
+    display: block;
+  }
+  html.is-desktop-os .sz-sub-mobile {
+    display: none;
+  }
+  html.is-desktop-os .sz-hero {
+    display: none;
+  }
+  html.is-desktop-os .sz-body {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    padding: 20px 24px 28px;
+  }
+  html.is-desktop-os .sz-panel {
+    align-items: center;
+    max-width: 650px;
+  }
+  html.is-desktop-os .sz-card {
+    padding: 32px 38px 28px;
+    border-radius: 25px;
+    border: 1px solid rgba(0, 236, 82, .9);
+    background:
+      radial-gradient(ellipse at 100% 0%, rgba(0, 113, 43, .2), transparent 40%),
+      linear-gradient(145deg, rgba(10, 15, 12, .98), rgba(3, 5, 4, .98) 58%);
+  }
+  html.is-desktop-os .sz-field label {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip: auto;
+    white-space: normal;
+  }
+  html.is-desktop-os .sz-input-wrap {
+    height: 46px;
+    padding: 0 14px;
+    border-radius: 12px;
+  }
+  html.is-desktop-os .sz-input-icon {
+    display: none;
+  }
 }

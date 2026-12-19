@@ -44,7 +44,7 @@ function createWindow() {
   mainWindow = new BrowserWindow({
     width: 1280,
     height: 820,
-    minWidth: 360,
+    minWidth: 720,
     minHeight: 540,
     title: 'Zite',
     icon,

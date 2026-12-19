@@ -3,7 +3,6 @@ import {
   Album,
   ArrowRight,
   AudioLines,
-  BadgeCheck,
   BarChart2,
   Bell,
   Check,
@@ -16,7 +15,6 @@ import {
   FastForward,
   Compass,
   Crown,
-  Gem,
   Heart,
   Home,
   LayoutGrid,
@@ -50,10 +48,10 @@ import './desktop.css'
 import ArtistView from './components/ArtistView'
 import PodcastView from './components/PodcastView'
 import CreateView from './components/CreateView'
+import DesktopNowPlayingRail from './components/DesktopNowPlayingRail'
 import EqualizerStudio from './components/EqualizerStudio'
 import FullScreenLyrics from './components/FullScreenLyrics'
 import LibraryView from './components/LibraryView'
-import LyricsPanel from './components/LyricsPanel'
 import NowPlayingSheet from './components/NowPlayingSheet'
 import NewReleasesView from './components/NewReleasesView'
 import NigeriaTrend from './components/NigeriaTrend'
@@ -64,7 +62,6 @@ import VibeView from './components/VibeView'
 import { defaultProfileForUser, type UserProfile } from './profile'
 import { ZiteWebAudioEqualizer } from './audio/equalizer'
 import { buildRelatedFlow } from './audio/radioFlow'
-import { getArtistPhoto } from './data/artistPhotos'
 import { loadLibraryExtras, saveLibraryExtras } from './data/libraryStore'
 import { PODCAST_SHOWS, podcastEpisodesForShow, podcastToTrack } from './data/podcasts'
 import { DEFAULT_SETTINGS, mergeSettings, type SleepTimerMode, type UserSettings } from './settings'
@@ -223,18 +220,6 @@ const internationalPicks = [
 // the rest of the catalogue. Set() drops the repeats that also arrive through feedTracks.
 const homeFeed = [...new Set([...interleave(nigerianGospel, nigerianSecular), ...internationalPicks, ...feedTracks])]
 
-// Artists that appear most often on the front page fill the right-hand "Popular artists" list.
-const popularArtistsPool = (() => {
-  const tally = new Map<string, { name: string; cover: string; count: number }>()
-  for (const track of homeFeed) {
-    const entry = tally.get(track.artist) ?? { name: track.artist, cover: getArtistPhoto(track.artist, track.cover), count: 0 }
-    entry.count += 1
-    tally.set(track.artist, entry)
-  }
-  return [...tally.values()].sort((first, second) => second.count - first.count).slice(0, 24)
-})()
-
-
 const formatTime = (seconds: number) => {
   if (!Number.isFinite(seconds)) return '0:00'
   return `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`
@@ -276,14 +261,22 @@ const timeAgo = (time: number) => {
 
 /** The phone home reads its labels from the mobile reference; desktop keeps its own copy. */
 function useIsPhone() {
-  const [phone, setPhone] = useState(() => typeof window !== 'undefined' && window.matchMedia('(max-width: 760px)').matches)
+  const isDesktopOs =
+    typeof document !== 'undefined' && document.documentElement.classList.contains('is-desktop-os')
+  const [phone, setPhone] = useState(
+    () => !isDesktopOs && typeof window !== 'undefined' && window.matchMedia('(max-width: 760px)').matches,
+  )
   useEffect(() => {
+    if (isDesktopOs) {
+      setPhone(false)
+      return
+    }
     const query = window.matchMedia('(max-width: 760px)')
     const listen = () => setPhone(query.matches)
     listen()
     query.addEventListener('change', listen)
     return () => query.removeEventListener('change', listen)
-  }, [])
+  }, [isDesktopOs])
   return phone
 }
 
@@ -320,7 +313,6 @@ function Workspace({ user, onSignOut }: { user: AuthUser; onSignOut: () => void 
   const [progress, setProgress] = useState(0)
   const [toast, setToast] = useState('')
   const [showQueue, setShowQueue] = useState(() => window.innerWidth > 1140)
-  const [showPlaylistMenu, setShowPlaylistMenu] = useState(false)
   const [homeFilter, setHomeFilter] = useState<'All' | 'Liked songs'>('All')
   const [homeGenre, setHomeGenre] = useState<string>('All')
   const [chartTab, setChartTab] = useState<'trending' | 'songs' | 'gospel' | 'podcasts'>('trending')
@@ -447,7 +439,6 @@ function Workspace({ user, onSignOut }: { user: AuthUser; onSignOut: () => void 
       if (event.key === 'Escape') {
         setShowActivity(false)
         setShowProfileMenu(false)
-        setShowPlaylistMenu(false)
         setShowPlaylistDialog(false)
         setShowPremiumModal(false)
       }
@@ -782,10 +773,6 @@ function Workspace({ user, onSignOut }: { user: AuthUser; onSignOut: () => void 
   )
   const africaShelf = useMemo(
     () => rotateSelection(tracksForCollection('african-heat'), 12, 'africa-shelf', editorialBucket),
-    [editorialBucket],
-  )
-  const popularArtistsOfDay = useMemo(
-    () => rotateRanked(popularArtistsPool, 6, 'popular-artists', editorialBucket),
     [editorialBucket],
   )
   const discoverTitle = discoverSubgenreInfo?.name ?? discoverGenreInfo?.name ?? discoverCollection?.name ?? discoverMood?.name ?? 'All songs'
@@ -1669,7 +1656,6 @@ function Workspace({ user, onSignOut }: { user: AuthUser; onSignOut: () => void 
                 <p className="trending-intro">Nigeria’s biggest Afrobeats, Gospel, and trending records — updated live.</p>
                 <div className="trending-actions">
                   <button type="button" className="promo-primary" onClick={() => playCollection(songChart.slice(0, 10))}><Play size={15} fill="currentColor" /> Play the top 10</button>
-                  <button type="button" className="promo-secondary" onClick={() => playCollection(gospelChart.slice(0, 10))}><Sparkles size={15} /> Gospel on repeat</button>
                 </div>
               </header>
 
@@ -2029,102 +2015,40 @@ function Workspace({ user, onSignOut }: { user: AuthUser; onSignOut: () => void 
       </nav>
 
       <aside className={`queue-panel ${showQueue ? '' : 'queue-collapsed'}`} aria-label="Now playing and queue">
-        <div className="panel-heading">
-          <h2>Now playing</h2>
-          <span className={`np-eq ${isPlaying ? 'is-playing' : ''}`} aria-hidden="true"><i /><i /><i /><i /></span>
-        </div>
-        <div className="feature-art">
-          <img onError={coverFallback} src={(current || tracks[0]).cover} alt="" />
-          <span className={`equalizer ${isPlaying ? 'is-playing' : ''}`}><i /><i /><i /><i /></span>
-        </div>
-        <div className="feature-meta">
-          <div>
-            <strong>{current?.title || tracks[0].title}</strong>
-            <span>{current ? <><button type="button" className="artist-link" onClick={() => openArtist(current.artist)}>{current.artist}</button> | {current.album}</> : 'Pick a song to begin'}</span>
-          </div>
-          <div className="feature-actions">
-            <button className={`icon-button ${current && liked.includes(current.id) ? 'liked' : ''}`} onClick={() => { if (current) toggleLike(current) }} disabled={!current} aria-label="Like song"><Heart size={18} fill={current && liked.includes(current.id) ? 'currentColor' : 'none'} /></button>
-            <button className="icon-button" onClick={() => setShowPlaylistMenu(!showPlaylistMenu)} aria-label="Add current song to a playlist"><ListPlus size={18} /></button>
-            <button className="icon-button" onClick={() => setShowQueue(false)} aria-label="Close panel"><X size={18} /></button>
-            {showPlaylistMenu && (
-              <>
-                <button className="menu-scrim" onClick={() => setShowPlaylistMenu(false)} aria-label="Close playlist menu" />
-                <div className="playlist-menu">
-                  <span>ADD TO PLAYLIST</span>
-                  {playlists.length ? playlists.map((playlist) => <button key={playlist} onClick={() => { addCurrentToPlaylist(playlist); setShowPlaylistMenu(false) }}>{playlist}</button>) : <small>Create a playlist first</small>}
-                  <button onClick={() => { setShowPlaylistMenu(false); createPlaylist() }}><Plus size={14} /> New playlist</button>
-                </div>
-              </>
-            )}
-          </div>
-        </div>
-        <div className="np-progress-mini">
-          <div className="progress-row">
-            <span>{formatTime(progress)}</span>
-            <input
-              aria-label="Track progress"
-              type="range"
-              min="0"
-              max={audioDuration || 1}
-              value={Math.min(progress, audioDuration || 1)}
-              onChange={(event) => seekTo(Number(event.target.value))}
-              style={{ '--range-progress': `${audioDuration ? (progress / audioDuration) * 100 : 0}%` } as React.CSSProperties}
-            />
-            <span>{current ? current.duration : '0:00'}</span>
-          </div>
-        </div>
-        {current && (
-          <LyricsPanel
-            key={`side:${current.id}:${savedLyricsMap[current.id] ?? current.lyrics ?? ''}`}
-            track={current}
-            sync={lyricsSync}
-            savedLyrics={savedLyricsMap[current.id]}
-            compact
-            onSeek={seekTo}
-            onSaveLyrics={saveTrackLyrics}
-            onExpand={openLyrics}
-          />
-        )}
-        <div className="np-controls-mini">
-          <button className={`icon-button control-secondary ${shuffle ? 'control-active' : ''}`} onClick={toggleShuffle} aria-label={shuffle ? 'Disable shuffle' : 'Enable shuffle'} title={shuffle ? 'Shuffle: On' : 'Shuffle: Off'}><Shuffle size={16} /></button>
-          <button className="icon-button control-secondary" onClick={playPrevious} aria-label="Previous track"><SkipBack size={17} fill="currentColor" /></button>
-          <button className="np-play" onClick={() => current ? setIsPlaying(!isPlaying) : playTrack(tracks[0])} aria-label={isPlaying ? 'Pause' : 'Play'}>{isPlaying ? <Pause size={17} fill="currentColor" /> : <Play size={17} fill="currentColor" />}</button>
-          <button className="icon-button control-secondary" onClick={() => playNext(false)} aria-label="Next track"><SkipForward size={17} fill="currentColor" /></button>
-          <button className={`icon-button control-secondary ${repeatMode !== 'off' ? 'control-active' : ''}`} onClick={cycleRepeat} aria-label={`Repeat mode: ${repeatMode}`} title={repeatMode === 'one' ? 'Repeat One' : repeatMode === 'all' ? 'Repeat All' : 'Repeat Off'}>{repeatMode === 'one' ? <Repeat1 size={16} /> : <Repeat2 size={16} />}</button>
-        </div>
-        <div className={`wave ${isPlaying ? 'is-playing' : ''}`} aria-hidden="true">{Array.from({ length: 26 }, (_, index) => <i key={index} />)}</div>
-
-        <div className="panel-sub-head"><span>Popular Artists</span><button onClick={() => { setPage('Discover'); setQuery('') }}>See all <ArrowRight size={12} /></button></div>
-        <ul className="popular-list">
-          {popularArtistsOfDay.slice(0, 5).map((artist) => (
-            <li key={artist.name}>
-              <button onClick={() => openArtist(artist.name)}>
-                <img onError={coverFallback} src={artist.cover} alt="" loading="lazy" decoding="async" />
-                <span className="popular-copy"><strong>{artist.name} <BadgeCheck size={13} className="verified-badge" /></strong></span>
-              </button>
-            </li>
-          ))}
-        </ul>
-
-        <button className="premium-banner" onClick={() => setShowPremiumModal(true)}>
-          <Gem size={22} className="premium-gem" />
-          <span><strong>{isPremium ? 'Zite Premium' : 'Upgrade to'}</strong><small>{isPremium ? 'Active Plan' : 'Zite Premium'}</small></span>
-          <ArrowRight size={16} className="premium-arrow" />
-        </button>
-
-        {queue.filter((track) => track.id !== current?.id).length > 0 && (
-          <>
-            <div className="queue-list-heading"><span>UP NEXT</span><button onClick={() => setQueue(current ? [current] : [])}>Clear</button></div>
-            <div className="queue-list">
-              {queue.filter((track) => track.id !== current?.id).map((track, index) => (
-                <div className="queue-item" key={`${track.id}-${index}`}>
-                  <button className="queue-track" onClick={() => playTrack(track)}><img onError={coverFallback} src={track.cover} alt="" loading="lazy" decoding="async" /><span><strong>{track.title}</strong><small className="artist-link" role="button" tabIndex={0} onClick={(e) => { e.stopPropagation(); openArtist(track.artist) }} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); openArtist(track.artist) } }}>{track.artist}</small></span></button>
-                  <button className="icon-button subtle queue-remove" onClick={() => setQueue((previous) => previous.filter((item) => item.id !== track.id))} aria-label={`Remove ${track.title} from queue`}><X size={15} /></button>
-                </div>
-              ))}
-            </div>
-          </>
-        )}
+        <DesktopNowPlayingRail
+          track={current || tracks[0]}
+          allTracks={allTracks}
+          queue={queue}
+          playlists={playlists}
+          isLiked={Boolean(current && liked.includes(current.id))}
+          isFollowingArtist={followedArtists.some((a) => a.toLowerCase() === (current || tracks[0]).artist.toLowerCase())}
+          lyricsSync={lyricsSync}
+          settings={settings}
+          onClose={() => setShowQueue(false)}
+          onExpandNowPlaying={openNowPlaying}
+          onOpenLyrics={openLyrics}
+          onSeek={seekTo}
+          onToggleLike={() => { if (current) toggleLike(current) }}
+          onShare={() => {
+            const active = current || tracks[0]
+            const shareText = `Listening to ${active.title} by ${active.artist} on Zite`
+            const shareUrl = window.location.origin
+            if (navigator.share) {
+              void navigator.share({ title: active.title, text: shareText, url: shareUrl }).catch(() => {})
+            } else if (navigator.clipboard) {
+              void navigator.clipboard.writeText(`${shareText} — ${shareUrl}`)
+              setToast('Song link copied to clipboard')
+            }
+          }}
+          onOpenArtist={openArtist}
+          onToggleFollowArtist={toggleFollowArtist}
+          onPlayTrack={playTrack}
+          onRemoveFromQueue={(id) => setQueue((previous) => previous.filter((item) => item.id !== id))}
+          onClearQueue={() => setQueue(current ? [current] : [])}
+          onAddToPlaylist={(name) => addCurrentToPlaylist(name)}
+          onCreatePlaylist={createPlaylist}
+          coverFallback={coverFallback}
+        />
       </aside>
       {!showQueue && <button className="show-queue" onClick={() => setShowQueue(true)}><ListMusic size={17} /> Up next</button>}
 

@@ -512,8 +512,8 @@ export default function VibeView({
           <input
             value={stationInput}
             onChange={(e) => setStationInput(e.target.value)}
-            placeholder="Describe a mood station — e.g. slow midnight worship, joyful Nigerian praise, calm chill..."
-            aria-label="Describe a mood station"
+            placeholder="Describe your mood — e.g. midnight worship, chill, Afrobeats..."
+            aria-label="Describe your mood"
           />
           {(stationInput || stationQuery) && (
             <button

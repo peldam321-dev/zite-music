@@ -7,6 +7,17 @@ import { initNativeShell } from './native'
 
 initNativeShell()
 
+// Lock desktop OS (Windows, macOS, Linux, Electron) to Desktop UI even when window is narrowed
+if (typeof navigator !== 'undefined' && typeof document !== 'undefined') {
+  const ua = navigator.userAgent.toLowerCase()
+  const isMobileUA =
+    /android|iphone|ipad|ipod|mobile/i.test(ua) ||
+    (/macintosh/i.test(ua) && navigator.maxTouchPoints > 1)
+  if (!isMobileUA) {
+    document.documentElement.classList.add('is-desktop-os')
+  }
+}
+
 // Automatically recover if a cached PWA tries to load an outdated JS chunk after a fresh deploy
 window.addEventListener('vite:preloadError', (event) => {
   event.preventDefault()
